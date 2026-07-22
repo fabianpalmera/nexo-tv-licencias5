@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cine Netflix</title>
+
+<link rel="icon" href="logo.png">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#141414;
+    color:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+header{
+    width:100%;
+    height:420px;
+    background:
+        linear-gradient(to top,#141414 5%,transparent 70%),
+        url("imagenes/portada1.jpg") center center/cover no-repeat;
+    transition:background-image 1s ease;
+
+    display:flex;
+    align-items:flex-end;
+    padding:40px;
+}
+
+.hero{
+    max-width:500px;
+}
+
+.hero img{
+    width:180px;
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-size:42px;
+    margin-bottom:15px;
+}
+
+.hero p{
+    color:#ddd;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+
+.btn-ver{
+    background:#fff;
+    color:#000;
+    border:none;
+    padding:14px 30px;
+    border-radius:6px;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.btn-ver:hover{
+    background:#e6e6e6;
+}
+
+section{
+    padding:30px;
+}
+
+section h2{
+    margin-bottom:20px;
+    font-size:24px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+    gap:12px;
+
+}
+
+.poster{
+    cursor:pointer;
+    transition:.3s;
+}
+
+.poster:hover{
+    transform:scale(1.06);
+}
+
+.poster img{
+    width:100%;
+    aspect-ratio:2/3;
+    object-fit:cover;
+    border-radius:8px;
+}
+
+@media(max-width:768px){
+
+header{
+    height:300px;
+    padding:20px;
+}
+
+.hero img{
+    width:130px;
+}
+
+.hero h1{
+    font-size:28px;
+}
+
+.grid{
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+}
+
+#modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.85);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.modal-box{
+    width:90%;
+    max-width:420px;
+    background:#1f1f1f;
+    border-radius:12px;
+    padding:20px;
+}
+
+.modal-box img{
+    width:180px;
+    display:block;
+    margin:auto;
+    border-radius:10px;
+}
+
+.modal-box h2{
+    margin-top:20px;
+}
+
+.modal-box p{
+    margin-top:10px;
+    color:#ccc;
+    line-height:1.5;
+}
+
+.modal-box button{
+    margin-top:15px;
+    padding:12px 18px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#cerrar{
+    float:right;
+    cursor:pointer;
+    font-size:28px;
+}
+
+
+
+
+
+
+.ver-mas{
+    background:#202020;
+    border:2px dashed #555;
+    border-radius:8px;
+    aspect-ratio:2/3;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.ver-mas:hover{
+    background:#2b2b2b;
+    transform:scale(1.05);
+}
+
+.iconoMas{
+    font-size:60px;
+    font-weight:bold;
+    color:white;
+    line-height:1;
+}
+
+.tituloMas{
+    margin-top:10px;
+    text-align:center;
+    font-size:13px;
+    color:white;
+    padding:0 5px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div class="hero">
+
+<img src="logo.png">
+
+<h1>Película destacada</h1>
+
+<p>Disfruta de tus películas favoritas con un diseño inspirado en Netflix.</p>
+
+<button class="btn-ver">
+▶ Ver ahora
+</button>
+
+</div>
+
+</header>
+<!-- CONTINUAR VIENDO -->
+
+<section>
+
+<h2>▶ Continuar viendo</h2>
+
+<div id="continuar" class="grid"></div>
+
+</section>
+
+
+
+<!-- MI LISTA -->
+
+<section>
+
+<h2>⭐ Mi Lista</h2>
+
+<div id="miLista" class="grid"></div>
+
+</section>
+
+
+
+<!-- ESTRENOS -->
+
+<section>
+
+<h2>🔥 Estrenos</h2>
+
+<div id="estrenos" class="grid"></div>
+
+</section>
+
+
+
+<!-- ACCIÓN -->
+
+<section>
+
+<h2>🎬 Acción</h2>
+
+<div id="accion" class="grid"></div>
+
+</section>
+
+
+
+<!-- TERROR -->
+
+<section>
+
+<h2>👻 Terror</h2>
+
+<div id="terror" class="grid"></div>
+
+</section>
+
+
+
+<!-- COMEDIA -->
+
+<section>
+
+<h2>😂 Comedia</h2>
+
+<div id="comedia" class="grid"></div>
+
+</section>
+
+
+
+<!-- DRAMA -->
+
+<section>
+
+<h2>🎭 Drama</h2>
+
+<div id="drama" class="grid"></div>
+
+</section>
+
+
+
+<!-- CIENCIA FICCIÓN -->
+
+<section>
+
+<h2>🚀 Ciencia ficción</h2>
+
+<div id="scifi" class="grid"></div>
+
+</section>
+
+
+
+<!-- MODAL -->
+
+<div id="modal">
+
+<div class="modal-box">
+
+<span id="cerrar">×</span>
+
+<img id="modalPoster">
+
+<h2 id="modalTitulo"></h2>
+
+<p id="modalDescripcion"></p>
+
+<p>
+📅 <span id="modalAnio"></span><br>
+🎭 <span id="modalGenero"></span>
+</p>
+
+<button id="verPelicula">
+▶ Ver película
+</button>
+
+<button id="agregarLista">
+⭐ Añadir a Mi Lista
+</button>
+
+</div>
+
+</div>
+<script>
+
+let peliculaActual = null;
+
+/* JSON DE LAS CATEGORÍAS */
+
+const categorias = {
+    estrenos: "https://dl.dropboxusercontent.com/scl/fi/mccda6swqyp4min8dz4rv/accion.json?rlkey=mzleh46w2pmxvn9cn5nyyvzx9&st=wi33plwz&dl=0",
+    accion: "json/accion.json",
+    terror: "json/terror.json",
+    comedia: "json/comedia.json",
+    drama: "json/drama.json",
+    scifi: "json/scifi.json"
+};
+
+/* CREAR PÓSTER */
+
+function crearPoster(peli, contenedor){
+
+    const poster = document.createElement("div");
+    poster.className = "poster";
+
+    poster.innerHTML = `
+        <img src="${peli.poster}" loading="lazy">
+        <h3>${peli.titulo}</h3>
+    `;
+
+    poster.onclick = () => abrirModal(peli);
+
+    contenedor.appendChild(poster);
+
+}
+
+/* CARGAR UNA CATEGORÍA */
+
+async function cargarCategoria(id, archivo){
+
+    try{
+
+        const respuesta = await fetch(archivo);
+        const peliculas = await respuesta.json();
+
+        const contenedor = document.getElementById(id);
+
+        contenedor.innerHTML = "";
+
+        // Mostrar solo las primeras 7
+        peliculas.slice(0,7).forEach(peli=>{
+            crearPoster(peli,contenedor);
+        });
+
+        // Si hay más de 7, crear botón "Ver más"
+        if(peliculas.length>7){
+
+            const verMas=document.createElement("div");
+
+            verMas.className="poster ver-mas";
+
+            verMas.innerHTML=`
+                <div class="iconoMas">+</div>
+                <div class="tituloMas">Ver más películas</div>
+            `;
+
+            verMas.onclick=function(){
+
+                // Elimina el botón
+                verMas.remove();
+
+                // Carga el resto
+                peliculas.slice(7).forEach(peli=>{
+                    crearPoster(peli,contenedor);
+                });
+
+            };
+
+            contenedor.appendChild(verMas);
+
+        }
+
+    }catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+/* CARGAR TODAS */
+
+for(let categoria in categorias){
+
+    cargarCategoria(categoria,categorias[categoria]);
+
+}
+
+/* ABRIR MODAL */
+
+function abrirModal(peli){
+
+    peliculaActual = peli;
+
+    document.getElementById("modalPoster").src = peli.poster;
+
+    document.getElementById("modalTitulo").textContent = peli.titulo;
+
+    document.getElementById("modalDescripcion").textContent =
+        peli.descripcion || "Sin descripción.";
+
+    document.getElementById("modalAnio").textContent =
+        peli.anio || "-";
+
+    document.getElementById("modalGenero").textContent =
+        peli.genero || "-";
+
+    document.getElementById("modal").style.display="flex";
+
+}
+
+/* CERRAR MODAL */
+
+document.getElementById("cerrar").onclick=function(){
+
+    document.getElementById("modal").style.display="none";
+
+};
+
+window.onclick=function(e){
+
+    if(e.target.id==="modal"){
+
+        document.getElementById("modal").style.display="none";
+
+    }
+
+};
+
+/* BOTÓN VER */
+
+document.getElementById("verPelicula").onclick=function(){
+
+    if(peliculaActual){
+
+        guardarHistorial(peliculaActual);
+
+        window.open(peliculaActual.url,"_blank");
+
+    }
+
+};
+/* ============================
+   MI LISTA
+============================ */
+
+let favoritos = JSON.parse(localStorage.getItem("favoritos")) || [];
+
+function cargarMiLista(){
+
+    const contenedor = document.getElementById("miLista");
+
+    contenedor.innerHTML = "";
+
+    favoritos.forEach(peli=>{
+        crearPoster(peli, contenedor);
+    });
+
+}
+
+document.getElementById("agregarLista").onclick = function(){
+
+    if(!peliculaActual) return;
+
+    const existe = favoritos.find(p=>p.titulo===peliculaActual.titulo);
+
+    if(!existe){
+
+        favoritos.unshift(peliculaActual);
+
+        localStorage.setItem(
+            "favoritos",
+            JSON.stringify(favoritos)
+        );
+
+        cargarMiLista();
+
+        alert("Película añadida a Mi Lista");
+
+    }
+
+};
+
+/* ============================
+   CONTINUAR VIENDO
+============================ */
+
+let historial = JSON.parse(localStorage.getItem("historial")) || [];
+
+function guardarHistorial(peli){
+
+    historial = historial.filter(
+        p=>p.titulo!==peli.titulo
+    );
+
+    historial.unshift(peli);
+
+    if(historial.length>20){
+
+        historial.pop();
+
+    }
+
+    localStorage.setItem(
+        "historial",
+        JSON.stringify(historial)
+    );
+
+    cargarContinuar();
+
+}
+
+function cargarContinuar(){
+
+    const contenedor =
+        document.getElementById("continuar");
+
+    contenedor.innerHTML = "";
+
+    historial.forEach(peli=>{
+
+        crearPoster(
+            peli,
+            contenedor
+        );
+
+    });
+
+}
+
+/* ============================
+   INICIAR
+============================ */
+
+cargarMiLista();
+
+cargarContinuar();
+/* ==========================
+   PORTADAS AUTOMÁTICAS
+========================== */
+
+const portadas = [
+    "imagenes/portada1.jpg",
+    "imagenes/portada2.jpg",
+    "imagenes/portada3.jpg",
+    "imagenes/portada4.jpg",
+    "imagenes/portada5.jpg"
+];
+
+let portadaActual = 0;
+
+setInterval(() => {
+
+    portadaActual++;
+
+    if(portadaActual >= portadas.length){
+        portadaActual = 0;
+    }
+
+    document.querySelector("header").style.background =
+        `linear-gradient(to top,#141414 5%,transparent 70%),
+         url('${portadas[portadaActual]}') center center / cover no-repeat`;
+
+}, 6000);
+
+</script>
+
+</body>
+</html>
