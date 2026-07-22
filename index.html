@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeXo TV Licencias</title>
+
+<style>
+body{
+    margin:0;
+    background:#050505;
+    color:white;
+    font-family:Arial;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    padding:20px;
+}
+
+.box{
+    background:#151515;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+h1{
+    text-align:center;
+    color:#1e90ff;
+}
+
+input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:0;
+    font-size:16px;
+}
+
+button{
+    background:#1e90ff;
+    color:white;
+    cursor:pointer;
+}
+
+.resultado{
+    margin-top:15px;
+    padding:10px;
+    text-align:center;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+td,th{
+    border-bottom:1px solid #333;
+    padding:8px;
+    text-align:center;
+}
+
+.admin{
+    display:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>NeXo TV Licencias</h1>
+
+
+<div class="box">
+
+<h2>Acceso usuario</h2>
+
+<input id="codigo" placeholder="Introduce tu código">
+
+<button onclick="comprobarCodigo()">
+Entrar
+</button>
+
+<div id="mensaje" class="resultado"></div>
+
+</div>
+
+
+
+<div class="box admin" id="panelAdmin">
+
+<h2>Panel administrador</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Código</th>
+<th>Estado</th>
+<th>Dispositivo</th>
+</tr>
+</thead>
+
+<tbody id="lista"></tbody>
+
+</table>
+
+</div>
+
+
+</div>
+
+
+<script type="module">
+
+
+import { initializeApp } 
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+
+import { 
+getFirestore,
+collection,
+getDocs,
+doc,
+updateDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+
+const firebaseConfig = {
+
+apiKey:"AIzaSyAhxhaFaRN_NVzyP0-0JFGLOBbtJYgdP9Og",
+
+authDomain:"nexo-tv-licencias.firebaseapp.com",
+
+projectId:"nexo-tv-licencias",
+
+storageBucket:"nexo-tv-licencias.firebasestorage.app",
+
+messagingSenderId:"317837382220",
+
+appId:"1:317837382220:web:f23523abc88c9b21a95ae9",
+
+measurementId:"G-1CD770MF74"
+
+};
+
+
+
+const app=initializeApp(firebaseConfig);
+
+const db=getFirestore(app);
+
+
+
+// Identificador del dispositivo
+
+let deviceId=localStorage.getItem("deviceId");
+
+
+if(!deviceId){
+
+deviceId=
+"DEV-"+Math.random()
+.toString(36)
+.substring(2,12);
+
+
+localStorage.setItem("deviceId",deviceId);
+
+}
+
+
+
+
+window.comprobarCodigo=async()=>{
+
+
+let codigo=
+document.getElementById("codigo").value.trim();
+
+
+let mensaje=
+document.getElementById("mensaje");
+
+if(!codigo){
+
+mensaje.innerHTML="Introduce un código";
+
+return;
+
+}
+
+
+const ref=collection(db,"licencias");
+
+let datos;
+
+try{
+
+datos=await getDocs(ref);
+
+}catch(error){
+
+mensaje.innerHTML="❌ Error Firebase: "+error.message;
+return;
+
+}
+
+let encontrado=false;
+
+
+
+for(const item of datos){
+
+
+let l=item.data();
+
+
+if(l.codigo==codigo){
+
+
+encontrado=true;
+
+
+if(l.estado=="libre"){
+
+try{
+
+await updateDoc(
+doc(db,"licencias",item.id),
+{
+estado:"activo",
+deviceId:deviceId,
+bloqueado:true
+}
+);
+
+mensaje.innerHTML="✅ Código activado correctamente";
+
+}catch(error){
+
+mensaje.innerHTML="❌ Error al activar: "+error.message;
+
+}
+
+
+}
+
+
+
+
+else if(l.deviceId==deviceId){
+
+
+mensaje.innerHTML=
+"✅ Ya tienes este dispositivo autorizado";
+
+
+}
+
+
+else{
+
+
+mensaje.innerHTML=
+"❌ Este código ya está en uso";
+
+
+}
+
+
+}
+
+
+}
+
+
+
+if(!encontrado){
+
+mensaje.innerHTML=
+"❌ Código no válido";
+
+}
+
+
+};
+
+
+
+
+// Mostrar panel administrador
+
+// Cambia esta clave después
+
+
+
+
+
+async function cargarLicencias(){
+
+
+let lista=
+document.getElementById("lista");
+
+
+let html="";
+
+
+const datos=
+await getDocs(
+collection(db,"licencias")
+);
+
+
+
+datos.forEach(item=>{
+
+
+let l=item.data();
+
+
+html+=`
+
+<tr>
+
+<td>${l.codigo||""}</td>
+
+<td>${l.estado||""}</td>
+
+<td>${l.deviceId||"-"}</td>
+
+</tr>
+
+`;
+
+
+});
+
+
+lista.innerHTML=html;
+
+
+}
+
+
+</script>
+
+</body>
+</html>
